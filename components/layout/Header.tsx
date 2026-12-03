@@ -14,7 +14,7 @@ import { siteConfig, supportedLanguages, buildWhatsAppLink } from "@/lib/config/
 import { useLanguage } from "@/lib/i18n/context";
 
 export function Header() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t, isRtl } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ export function Header() {
             height={28}
             className="h-8 w-auto rounded object-contain transition-transform group-hover:scale-105"
           />
-          <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-[#0B2A63]">
+          <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-[#0B2A63]" dir="ltr">
             Make Your <span className="text-[#E86F00] font-bold">Presentation</span>
           </span>
         </Link>
@@ -87,27 +87,37 @@ export function Header() {
           {/* Language selector dropdown */}
           <div className="relative" ref={langRef}>
             <button
+              type="button"
               onClick={() => setLangMenuOpen(!langMenuOpen)}
-              className="flex items-center gap-1 rounded-lg border border-[#E2E6EF] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0E1B33] hover:border-[#1456C8] transition-colors"
-              aria-label="Language"
+              aria-expanded={langMenuOpen}
+              aria-haspopup="listbox"
+              aria-label={t("languageLabel")}
+              className="flex items-center gap-1.5 rounded-lg border border-[#E2E6EF] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0E1B33] hover:border-[#1456C8] transition-colors"
             >
               <Globe className="h-3.5 w-3.5 text-[#586480]" />
               <span>
                 {supportedLanguages.find((l) => l.code === language)?.name || "বাংলা"}
               </span>
-              <ChevronDown className="h-3 w-3 text-[#586480]" />
+              <ChevronDown className={`h-3 w-3 text-[#586480] transition-transform ${langMenuOpen ? "rotate-180" : ""}`} />
             </button>
 
             {langMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-32 rounded-xl border border-[#E2E6EF] bg-white p-1 shadow-lg z-50">
+              <div
+                role="listbox"
+                aria-label={t("languageLabel")}
+                className={`absolute ${isRtl ? "left-0" : "right-0"} mt-1.5 w-36 rounded-xl border border-[#E2E6EF] bg-white p-1 shadow-lg z-50`}
+              >
                 {supportedLanguages.map((l) => (
                   <button
                     key={l.code}
+                    type="button"
+                    role="option"
+                    aria-selected={language === l.code}
                     onClick={() => {
                       setLanguage(l.code);
                       setLangMenuOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium transition-colors ${
                       language === l.code
                         ? "bg-[#E8F0FD] text-[#1456C8] font-bold"
                         : "hover:bg-[#F7F8FB] text-[#0E1B33]"
@@ -129,7 +139,7 @@ export function Header() {
             className="hidden sm:flex items-center gap-1.5 rounded-xl bg-[#17803F] px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:brightness-95 transition-all"
           >
             <MessageCircle className="h-3.5 w-3.5 fill-white" />
-            <span>হোয়াটসঅ্যাপ</span>
+            <span>{t("ctaWhatsApp")}</span>
           </a>
 
           {/* Primary Create Presentation CTA Button */}
@@ -138,12 +148,14 @@ export function Header() {
             className="flex items-center gap-1.5 rounded-xl bg-[#1456C8] px-4 py-1.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#0B2A63] active:scale-95 transition-all"
           >
             <span>{t("ctaCreate")}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className={`h-3.5 w-3.5 ${isRtl ? "rotate-180" : ""}`} />
           </Link>
 
           {/* Mobile hamburger menu button */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E6EF] text-[#0E1B33] hover:bg-[#F7F8FB] md:hidden"
             aria-label="Toggle menu"
           >
@@ -195,7 +207,7 @@ export function Header() {
               className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#17803F] py-2.5 text-xs font-bold text-white"
             >
               <MessageCircle className="h-4 w-4 fill-white" />
-              <span>হোয়াটসঅ্যাপ: {siteConfig.phone}</span>
+              <span>{t("ctaWhatsApp")}: {siteConfig.phone}</span>
             </a>
           </div>
         </div>

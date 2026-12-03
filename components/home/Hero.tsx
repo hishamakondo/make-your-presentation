@@ -5,68 +5,18 @@ import Link from "next/link";
 import {
   ArrowRight,
   MessageCircle,
-  CheckCircle2,
   FileCheck,
-  Sparkles,
+  Target,
+  RefreshCw,
 } from "lucide-react";
-import { siteConfig, buildWhatsAppLink } from "@/lib/config/site";
+import { buildWhatsAppLink } from "@/lib/config/site";
 import { useLanguage } from "@/lib/i18n/context";
+import { heroSlidesByLang, formatTemplate, type HeroSlideItem } from "@/lib/i18n/content";
 
-const SLIDES = [
-  {
-    chip: "Class 8 Science",
-    tag: "Class 8 • Science",
-    title: "Photosynthesis: how leaves make food",
-    arabic: null,
-    bullets: [
-      "Chlorophyll captures sunlight",
-      "CO₂ + H₂O → Glucose + O₂",
-    ],
-    slideNumber: 4,
-    diagramType: "leaf",
-  },
-  {
-    chip: "Dakhil Hadith",
-    tag: "Dakhil • Hadith",
-    title: "Actions are judged by intentions",
-    arabic: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",
-    bullets: [
-      "Hadith of Umar ibn al-Khattab (RA)",
-      "Sincerity (Ikhlas) before action",
-    ],
-    slideNumber: 2,
-    diagramType: "star",
-  },
-  {
-    chip: "Class 5 Math",
-    tag: "Class 5 • Math",
-    title: "Fractions on a pie",
-    arabic: null,
-    bullets: [
-      "Total equal parts: 4",
-      "Shaded fraction: 3/4",
-    ],
-    slideNumber: 7,
-    diagramType: "pie",
-  },
-  {
-    chip: "Pitch Deck",
-    tag: "Business • Pitch",
-    title: "Target market growth",
-    arabic: null,
-    bullets: [
-      "Current market opportunity",
-      "Projected 4-year expansion",
-    ],
-    slideNumber: 5,
-    diagramType: "bars",
-  },
-];
-
-function RenderSlideDiagram({ type }: { type: string }) {
+function RenderSlideDiagram({ type, label }: { type: HeroSlideItem["diagramType"]; label: string }) {
   if (type === "leaf") {
     return (
-      <svg viewBox="0 0 200 150" role="img" aria-label="Photosynthesis leaf diagram" className="w-full h-auto drop-shadow-sm">
+      <svg viewBox="0 0 200 150" role="img" aria-label={label} className="w-full h-auto drop-shadow-sm">
         <circle cx="34" cy="32" r="15" fill="#E86F00" />
         <g stroke="#E86F00" strokeWidth="2" fill="none">
           <path d="M34 8v-6M34 62v-6M10 32H4M64 32h-6M17 15l-4-4M51 49l4 4M51 15l4-4M17 49l-4 4" />
@@ -76,14 +26,14 @@ function RenderSlideDiagram({ type }: { type: string }) {
         <path d="M52 78l22 6" stroke="#E86F00" strokeWidth="2" fill="none" />
         <text x="6" y="96" fill="#0B2A63" className="font-bold text-[10px]">CO₂</text>
         <text x="146" y="28" fill="#0B2A63" className="font-bold text-[10px]">O₂</text>
-        <text x="76" y="146" fill="#0B2A63" className="font-bold text-[10px]">Glucose</text>
+        <text x="72" y="146" fill="#0B2A63" className="font-bold text-[10px]">{label}</text>
       </svg>
     );
   }
 
   if (type === "star") {
     return (
-      <svg viewBox="0 0 200 150" role="img" aria-label="Islamic 8-pointed star" className="w-full h-auto drop-shadow-sm">
+      <svg viewBox="0 0 200 150" role="img" aria-label={label} className="w-full h-auto drop-shadow-sm">
         <g stroke="#1456C8" strokeWidth="1.8" fill="none">
           <rect x="56" y="26" width="88" height="88" />
           <rect x="56" y="26" width="88" height="88" transform="rotate(45 100 70)" />
@@ -97,19 +47,19 @@ function RenderSlideDiagram({ type }: { type: string }) {
 
   if (type === "pie") {
     return (
-      <svg viewBox="0 0 200 150" role="img" aria-label="Fraction 3/4 pie diagram" className="w-full h-auto drop-shadow-sm">
+      <svg viewBox="0 0 200 150" role="img" aria-label={label} className="w-full h-auto drop-shadow-sm">
         <circle cx="100" cy="72" r="54" fill="#E8F0FD" stroke="#1456C8" strokeWidth="1.8" />
         <path d="M100 72L100 18A54 54 0 1 1 46 72Z" fill="#1456C8" />
         <g stroke="#ffffff" strokeWidth="2.5">
           <path d="M100 18V126M46 72H154" />
         </g>
-        <text x="68" y="146" fill="#0B2A63" className="font-bold text-[11px]">3/4 shaded</text>
+        <text x="100" y="145" textAnchor="middle" fill="#0B2A63" className="font-bold text-[11px]">{label}</text>
       </svg>
     );
   }
 
   return (
-    <svg viewBox="0 0 200 150" role="img" aria-label="Market growth chart" className="w-full h-auto drop-shadow-sm">
+    <svg viewBox="0 0 200 150" role="img" aria-label={label} className="w-full h-auto drop-shadow-sm">
       <g fill="#1456C8">
         <rect x="28" y="96" width="26" height="40" opacity="0.35" rx="3" />
         <rect x="66" y="78" width="26" height="58" opacity="0.55" rx="3" />
@@ -124,18 +74,20 @@ function RenderSlideDiagram({ type }: { type: string }) {
 }
 
 export function Hero() {
-  const { t } = useLanguage();
+  const { language, t, isRtl } = useLanguage();
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+
+  const slides = heroSlidesByLang[language] || heroSlidesByLang.bn;
 
   // Auto-rotate every 5.6s
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveSlideIndex((prev) => (prev + 1) % SLIDES.length);
+      setActiveSlideIndex((prev) => (prev + 1) % slides.length);
     }, 5600);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
-  const currentSlide = SLIDES[activeSlideIndex];
+  const currentSlide = slides[activeSlideIndex] || slides[0];
   const waUrl = buildWhatsAppLink({
     customMessage: "Hello Make Your Presentation! I would like to create a presentation.",
   });
@@ -147,14 +99,14 @@ export function Hero() {
           {/* Left Column: Value Proposition */}
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F0FD] border border-[#1456C8]/20 px-3 py-1 text-xs font-bold text-[#1456C8]">
-              <span>✨ Make Your Presentation • MYP</span>
+              <span>{t("heroBrandBadge")}</span>
             </div>
 
-            <h1 className="mt-3 font-heading text-3xl sm:text-5xl font-extrabold text-[#0B2A63] tracking-tight leading-[1.15]">
+            <h1 className="mt-3 font-heading text-3xl sm:text-5xl font-extrabold text-[#0B2A63] leading-[1.2]">
               {t("tagline")}
             </h1>
 
-            <p className="mt-3 text-base sm:text-lg text-[#586480] leading-relaxed max-w-lg">
+            <p className="mt-3.5 text-base sm:text-lg text-[#586480] leading-relaxed max-w-lg">
               {t("heroDescription")}
             </p>
 
@@ -165,7 +117,7 @@ export function Hero() {
                 className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl bg-[#1456C8] px-6 py-2.5 text-base font-semibold text-white shadow-md hover:bg-[#0B2A63] active:scale-95 transition-all"
               >
                 <span>{t("ctaCreate")}</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
               </Link>
 
               <a
@@ -180,15 +132,18 @@ export function Hero() {
             </div>
 
             {/* Scannable Micro Badges */}
-            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-medium text-[#586480]">
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2.5 py-1 text-[#0E1B33]">
-                ⚡ PPTX ও PDF
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0E1B33]">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-white border border-[#E2E6EF] px-2.5 py-1.5 shadow-2xs">
+                <FileCheck className="h-3.5 w-3.5 text-[#1456C8]" />
+                <span>{t("heroBadgeFormat")}</span>
               </span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2.5 py-1 text-[#0E1B33]">
-                🎯 সিলেবাস নির্ভুল
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-white border border-[#E2E6EF] px-2.5 py-1.5 shadow-2xs">
+                <Target className="h-3.5 w-3.5 text-[#17803F]" />
+                <span>{t("heroBadgeAccuracy")}</span>
               </span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2.5 py-1 text-[#0E1B33]">
-                🔄 ফ্রি রিভিশন
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-white border border-[#E2E6EF] px-2.5 py-1.5 shadow-2xs">
+                <RefreshCw className="h-3.5 w-3.5 text-[#E86F00]" />
+                <span>{t("heroBadgeRevision")}</span>
               </span>
             </div>
           </div>
@@ -197,13 +152,15 @@ export function Hero() {
           <div className="lg:col-span-6">
             <div className="rounded-2xl border border-[#E2E6EF] bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(11,42,99,0.05),0_10px_28px_rgba(11,42,99,0.07)]">
               {/* Chips row */}
-              <div className="flex flex-wrap gap-2 mb-3.5" role="group" aria-label="Sample slide options">
-                {SLIDES.map((slide, idx) => {
+              <div className="flex flex-wrap gap-2 mb-3.5" role="group" aria-label={t("heroSampleOptionsAria")}>
+                {slides.map((slide, idx) => {
                   const isSelected = activeSlideIndex === idx;
                   return (
                     <button
-                      key={slide.chip}
+                      key={idx}
+                      type="button"
                       onClick={() => setActiveSlideIndex(idx)}
+                      aria-pressed={isSelected}
                       className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs sm:text-sm font-semibold transition-all border ${
                         isSelected
                           ? "bg-[#1456C8] border-[#1456C8] text-white shadow-sm"
@@ -231,7 +188,7 @@ export function Hero() {
                     </h3>
 
                     {currentSlide.arabic && (
-                      <p className="mt-1 text-base sm:text-xl font-bold text-[#E86F00] font-serif" dir="rtl">
+                      <p className="mt-1.5 text-base sm:text-xl font-bold text-[#E86F00] font-arabic" dir="rtl">
                         {currentSlide.arabic}
                       </p>
                     )}
@@ -246,17 +203,21 @@ export function Hero() {
                   </div>
 
                   <div className="col-span-5 flex items-center justify-center">
-                    <RenderSlideDiagram type={currentSlide.diagramType} />
+                    <RenderSlideDiagram type={currentSlide.diagramType} label={currentSlide.diagramLabel} />
                   </div>
                 </div>
 
                 {/* Slide Footer */}
                 <div className="flex items-center justify-between border-t border-[#E5E9F1] pt-2 text-[10px] sm:text-xs text-[#7A869E] font-medium">
                   <span>Make Your Presentation</span>
-                  <span>Slide {currentSlide.slideNumber} of 15</span>
+                  <span>
+                    {formatTemplate(t("heroSlideOf"), {
+                      current: currentSlide.slideNumber,
+                      total: currentSlide.totalSlides,
+                    })}
+                  </span>
                 </div>
               </div>
-
             </div>
           </div>
         </div>

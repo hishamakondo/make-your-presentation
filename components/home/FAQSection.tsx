@@ -3,38 +3,24 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/context";
+import { faqsByLang } from "@/lib/i18n/content";
 
 export function FAQSection() {
+  const { language, t, isRtl } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const faqs = [
-    {
-      q: "যেকোনো বিষয়ের প্রেজেন্টেশন কি অর্ডার করা যায়?",
-      a: "হ্যাঁ, স্কুল, কলেজ, বিশ্ববিদ্যালয়, মাদ্রাসা ও ব্যবসার যেকোনো বিষয়ের।",
-    },
-    {
-      q: "বইয়ের ছবি বা নোট দেওয়া যাবে?",
-      a: "হ্যাঁ, অর্ডার ফর্মে বা হোয়াটসঅ্যাপে ফাইল ও ছবি পাঠাতে পারবেন।",
-    },
-    {
-      q: "কোন ফরম্যাটে ফাইল পাব?",
-      a: "সম্পূর্ণ এডিটেবল PowerPoint (.pptx) এবং উচ্চমানের PDF ফাইল।",
-    },
-    {
-      q: "পরিবর্তন বা রিভিশন করা যাবে?",
-      a: "হ্যাঁ, প্রিভিউ দেখে পছন্দ অনুযায়ী রিভিশন সুবিধা পাবেন।",
-    },
-  ];
+  const faqs = faqsByLang[language] || faqsByLang.bn;
 
   return (
     <section className="py-12 sm:py-16 bg-[#F7F8FB] border-t border-[#E2E6EF]">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <span className="text-xs font-bold uppercase tracking-wider text-[#1456C8]">
-            জিজ্ঞাসা
+            {t("faqBadge")}
           </span>
           <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#0B2A63] font-heading">
-            সচরাচর কিছু প্রশ্ন
+            {t("faqTitle")}
           </h2>
         </div>
 
@@ -47,19 +33,21 @@ export function FAQSection() {
                 className="overflow-hidden rounded-xl border border-[#E2E6EF] bg-white transition-all shadow-2xs"
               >
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between p-4 text-left font-bold text-sm sm:text-base text-[#0E1B33] hover:text-[#1456C8] transition-colors"
+                  className="flex w-full items-center justify-between p-4 text-start font-bold text-sm sm:text-base text-[#0E1B33] hover:text-[#1456C8] transition-colors"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 text-[#586480] transition-transform shrink-0 ml-2 ${
+                    className={`h-4 w-4 text-[#586480] transition-transform shrink-0 ms-2 ${
                       isOpen ? "rotate-180 text-[#1456C8]" : ""
                     }`}
                   />
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-[#586480] leading-relaxed border-t border-[#E2E6EF]/60">
+                  <div className="px-4 pb-4 pt-2 text-xs sm:text-sm text-[#586480] leading-relaxed border-t border-[#E2E6EF]/60">
                     {faq.a}
                   </div>
                 )}
@@ -73,8 +61,8 @@ export function FAQSection() {
             href="/faq"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1456C8] hover:text-[#0B2A63]"
           >
-            <span>সব সাধারণ প্রশ্ন দেখুন</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <span>{t("faqViewAll")}</span>
+            <ArrowRight className={`h-3.5 w-3.5 ${isRtl ? "rotate-180" : ""}`} />
           </Link>
         </div>
       </div>

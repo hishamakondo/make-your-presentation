@@ -6,7 +6,6 @@ import {
   Search,
   ArrowRight,
   Sparkles,
-  BookOpen,
   Briefcase,
   GraduationCap,
   Layers,
@@ -16,7 +15,7 @@ import { repository } from "@/lib/db/repository";
 import { useLanguage } from "@/lib/i18n/context";
 
 export function GlobalSearch() {
-  const { t, isRtl } = useLanguage();
+  const { language, t, isRtl } = useLanguage();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ReturnType<typeof repository.search>>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -45,10 +44,10 @@ export function GlobalSearch() {
   }, []);
 
   const sampleTags = [
-    { label: "বিজ্ঞান", query: "Science" },
-    { label: "গণিত", query: "Math" },
-    { label: "Hadith", query: "Hadith" },
-    { label: "Pitch Deck", query: "Pitch Deck" },
+    { label: t("searchTagScience"), query: "Science" },
+    { label: t("searchTagMath"), query: "Math" },
+    { label: t("searchTagHadith"), query: "Hadith" },
+    { label: t("searchTagPitchDeck"), query: "Pitch Deck" },
   ];
 
   return (
@@ -72,6 +71,8 @@ export function GlobalSearch() {
           />
           {query && (
             <button
+              type="button"
+              aria-label="Clear search"
               onClick={() => {
                 setQuery("");
                 setIsOpen(false);
@@ -86,7 +87,7 @@ export function GlobalSearch() {
             className="hidden sm:flex items-center gap-1.5 rounded-xl bg-[#1456C8] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0B2A63] active:scale-95 transition-all shrink-0"
           >
             <span>{t("searchAria")}</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
           </Link>
         </div>
 
@@ -95,7 +96,8 @@ export function GlobalSearch() {
           <span className="font-semibold text-slate-600">{t("searchSuggestions")}:</span>
           {sampleTags.map((tag) => (
             <button
-              key={tag.label}
+              key={tag.query}
+              type="button"
               onClick={() => {
                 setQuery(tag.query);
               }}
@@ -112,7 +114,7 @@ export function GlobalSearch() {
             {results.length > 0 ? (
               <div className="space-y-1.5">
                 <div className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Matching Presentation Topics & Courses
+                  {t("searchResultsHeading")}
                 </div>
                 {results.map((res, idx) => (
                   <div
@@ -131,8 +133,10 @@ export function GlobalSearch() {
                       </div>
                       <div>
                         <div className="font-bold text-slate-800 text-sm group-hover:text-blue-600">
-                          {res.title}
-                          {res.titleBn && <span className="ml-2 font-normal text-slate-500">({res.titleBn})</span>}
+                          {language === "bn" && res.titleBn ? res.titleBn : res.title}
+                          {language === "bn" && res.titleBn && res.title && (
+                            <span className="ms-2 font-normal text-slate-500">({res.title})</span>
+                          )}
                         </div>
                         <div className="text-xs text-slate-500">{res.hierarchy}</div>
                         {res.description && (
@@ -148,14 +152,14 @@ export function GlobalSearch() {
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition-colors shrink-0"
                     >
-                      <span>Create</span>
-                      <ArrowRight className="h-3 w-3" />
+                      <span>{t("searchCreateBtn")}</span>
+                      <ArrowRight className={`h-3 w-3 ${isRtl ? "rotate-180" : ""}`} />
                     </Link>
                   </div>
                 ))}
               </div>
             ) : (
-              /* Can't Find Experience Fallback (Section 66) */
+              /* Can't Find Experience Fallback */
               <div className="rounded-xl bg-amber-50/80 p-5 text-center border border-amber-200/70">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700">
                   <Sparkles className="h-5 w-5" />
@@ -173,7 +177,7 @@ export function GlobalSearch() {
                     className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-amber-700 transition-colors"
                   >
                     <span>{t("requestCustom")}</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
                   </Link>
                 </div>
               </div>

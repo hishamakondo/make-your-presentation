@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { translations, type LanguageCode, type Translations } from "./translations";
+import { getLanguageProfile } from "./content";
 
 interface LanguageContextType {
   language: LanguageCode;
@@ -13,21 +14,24 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+function applyDocumentLanguage(lang: LanguageCode) {
+  const profile = getLanguageProfile(lang);
+  document.documentElement.lang = profile.code;
+  document.documentElement.dir = profile.dir;
+  document.documentElement.setAttribute("data-lang", profile.code);
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // Default language is 'bn' (বাংলা) as specified
   const [language, setLanguageState] = useState<LanguageCode>("bn");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem("myp_lang") as LanguageCode;
+    const saved = localStorage.getItem("myp_lang") as LanguageCode | null;
     if (saved && translations[saved]) {
       setLanguageState(saved);
-      document.documentElement.lang = saved;
-      document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
+      applyDocumentLanguage(saved);
     } else {
-      document.documentElement.lang = "bn";
-      document.documentElement.dir = "ltr";
+      applyDocumentLanguage("bn");
     }
   }, []);
 
@@ -35,8 +39,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (translations[lang]) {
       setLanguageState(lang);
       localStorage.setItem("myp_lang", lang);
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      applyDocumentLanguage(lang);
     }
   };
 
@@ -55,8 +58,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return String(key);
   };
 
-  const isRtl = language === "ar";
-  const dir = isRtl ? "rtl" : "ltr";
+  const profile = getLanguageProfile(language);
+  const isRtl = profile.dir === "rtl";
+  const dir = profile.dir;
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t, dir, isRtl }}>

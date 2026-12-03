@@ -37,6 +37,52 @@
     --input: 222 25% 91%;
     --ring: 218 82% 43%;
     --radius: 0.75rem;
+    --font-body: 'Noto Sans Bengali', 'Manrope', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Anek Bangla', 'Bricolage Grotesque', 'Manrope', 'Cairo', system-ui, sans-serif;
+    --heading-tracking: 0em;
+    --body-leading: 1.72;
+  }
+
+  :root[lang="bn"] {
+    --font-body: 'Noto Sans Bengali', 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Anek Bangla', 'Noto Sans Bengali', 'Bricolage Grotesque', system-ui, sans-serif;
+    --heading-tracking: 0em;
+    --body-leading: 1.74;
+  }
+
+  :root[lang="en"] {
+    --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+    --heading-tracking: -0.02em;
+    --body-leading: 1.65;
+  }
+
+  :root[lang="ar"] {
+    --font-body: 'Cairo', 'Noto Sans Arabic', system-ui, sans-serif;
+    --font-heading: 'Cairo', 'Noto Sans Arabic', system-ui, sans-serif;
+    --heading-tracking: 0em;
+    --body-leading: 1.78;
+  }
+
+  :root[lang="ru"] {
+    --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Manrope', system-ui, sans-serif;
+    --heading-tracking: -0.015em;
+    --body-leading: 1.65;
+  }
+
+  :root[lang="ja"] {
+    --font-body: 'Noto Sans JP', 'Manrope', system-ui, sans-serif;
+    --font-heading: 'Noto Sans JP', 'Manrope', system-ui, sans-serif;
+    --heading-tracking: 0.01em;
+    --body-leading: 1.75;
+  }
+
+  :root[lang="zh"] {
+    --font-body: 'Noto Sans SC', 'Manrope', system-ui, sans-serif;
+    --font-heading: 'Noto Sans SC', 'Manrope', system-ui, sans-serif;
+    --heading-tracking: 0.01em;
+    --body-leading: 1.72;
   }
 
   * {
@@ -52,15 +98,25 @@
   body {
     background-color: var(--bg);
     color: var(--ink);
-    font-family: 'Hind Siliguri', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
-    line-height: 1.65;
+    line-height: var(--body-leading);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6, .font-heading {
-    font-family: 'Bricolage Grotesque', 'Hind Siliguri', 'Noto Sans Arabic', system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: var(--font-heading);
+    letter-spacing: var(--heading-tracking);
+  }
+
+  .font-sans {
+    font-family: var(--font-body);
+  }
+
+  .font-arabic {
+    font-family: 'Cairo', 'Noto Sans Arabic', serif;
+    letter-spacing: 0;
   }
 
   [dir="rtl"] {

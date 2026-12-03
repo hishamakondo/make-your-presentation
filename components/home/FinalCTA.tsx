@@ -3,11 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { siteConfig, buildWhatsAppLink } from "@/lib/config/site";
+import { buildWhatsAppLink } from "@/lib/config/site";
 import { useLanguage } from "@/lib/i18n/context";
 
 export function FinalCTA() {
-  const { t } = useLanguage();
+  const { t, isRtl } = useLanguage();
   const waUrl = buildWhatsAppLink({
     customMessage: "Hello Make Your Presentation! I want to order a presentation.",
   });
@@ -15,9 +15,12 @@ export function FinalCTA() {
   return (
     <section className="relative overflow-hidden bg-[#0B2A63] py-12 sm:py-16 text-white text-center">
       <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-white">
-          আপনার বিষয় জানান, বাকি কাজ আমাদের।
+        <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+          {t("finalCtaTitle")}
         </h2>
+        <p className="mt-2.5 text-sm sm:text-base text-blue-100/85 max-w-xl mx-auto">
+          {t("finalCtaDesc")}
+        </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
@@ -25,7 +28,7 @@ export function FinalCTA() {
             className="inline-flex items-center gap-2 rounded-xl bg-[#1456C8] px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-blue-600 transition-colors"
           >
             <span>{t("ctaCreate")}</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
           </Link>
 
           <a
@@ -35,7 +38,7 @@ export function FinalCTA() {
             className="inline-flex items-center gap-2 rounded-xl bg-[#17803F] px-5 py-2.5 text-sm font-bold text-white shadow-md hover:brightness-95 transition-colors"
           >
             <MessageCircle className="h-4 w-4 fill-white" />
-            <span>হোয়াটসঅ্যাপ</span>
+            <span>{t("ctaWhatsApp")}</span>
           </a>
         </div>
       </div>

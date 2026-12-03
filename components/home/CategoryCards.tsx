@@ -13,9 +13,10 @@ import {
 } from "lucide-react";
 import { repository } from "@/lib/db/repository";
 import { useLanguage } from "@/lib/i18n/context";
+import type { Translations } from "@/lib/i18n/translations";
 
 export function CategoryCards() {
-  const { t } = useLanguage();
+  const { language, t, isRtl } = useLanguage();
   const levels = repository.getEducationLevels();
 
   const getLevelIcon = (cat: string) => {
@@ -38,6 +39,31 @@ export function CategoryCards() {
     }
   };
 
+  const getLevelLabel = (cat: string, fallback: string): string => {
+    const keyMap: Record<string, keyof Translations> = {
+      general: "levelPrePrimary",
+      primary: "levelPrimary",
+      secondary: "levelSecondary",
+      college: "levelCollege",
+      university: "levelUniversity",
+      technical: "levelTechnical",
+      madrasa_alia: "levelAlia",
+      madrasa_qawmi: "levelQawmi",
+    };
+    const key = keyMap[cat];
+    return key ? t(key) : fallback;
+  };
+
+  const getLevelHref = (slug: string, name: string): string => {
+    if (["primary", "secondary", "college", "university"].includes(slug)) {
+      return `/education/${slug}`;
+    }
+    if (slug === "alia" || slug === "qawmi") {
+      return "/education/madrasa";
+    }
+    return `/order?category=education&level=${encodeURIComponent(name)}`;
+  };
+
   return (
     <section className="py-12 sm:py-16 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -55,38 +81,47 @@ export function CategoryCards() {
             href="/education"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1456C8] hover:text-[#0B2A63] transition-colors"
           >
-            <span>সবগুলো দেখুন</span>
-            <ArrowRight className="h-4 w-4" />
+            <span>{t("viewAll")}</span>
+            <ArrowRight className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
           </Link>
         </div>
 
         {/* Scannable Grid: Minimal text, high visual clarity */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {levels.map((lvl) => (
-            <Link
-              key={lvl.id}
-              href={`/education/${lvl.slug}`}
-              className="group flex flex-col justify-between rounded-xl border border-[#E2E6EF] bg-[#F7F8FB] p-4 transition-all hover:bg-white hover:border-[#1456C8] hover:shadow-md"
-            >
-              <div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-[#E2E6EF] shadow-2xs group-hover:scale-105 transition-transform">
-                  {getLevelIcon(lvl.category)}
+          {levels.map((lvl) => {
+            const localizedName = getLevelLabel(lvl.category, lvl.name);
+            return (
+              <Link
+                key={lvl.id}
+                href={getLevelHref(lvl.slug, lvl.name)}
+                className="group flex flex-col justify-between rounded-xl border border-[#E2E6EF] bg-[#F7F8FB] p-4 transition-all hover:bg-white hover:border-[#1456C8] hover:shadow-md"
+              >
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-[#E2E6EF] shadow-2xs group-hover:scale-105 transition-transform">
+                    {getLevelIcon(lvl.category)}
+                  </div>
+
+                  <h3 className="mt-3 text-sm sm:text-base font-bold text-[#0E1B33] group-hover:text-[#1456C8] transition-colors leading-snug">
+                    {localizedName}
+                  </h3>
+                  {language === "bn" && (
+                    <div className="text-xs text-[#586480] mt-0.5 font-medium">
+                      {lvl.name}
+                    </div>
+                  )}
                 </div>
 
-                <h3 className="mt-3 text-sm sm:text-base font-bold text-[#0E1B33] group-hover:text-[#1456C8] transition-colors leading-snug">
-                  {lvl.name}
-                </h3>
-                <div className="text-xs text-[#586480] mt-0.5 font-medium">
-                  {lvl.name_bn}
+                <div className="mt-4 pt-3 border-t border-[#E2E6EF] flex items-center justify-between text-xs font-semibold text-[#1456C8]">
+                  <span>{t("browseLabel")}</span>
+                  <ArrowRight
+                    className={`h-3 w-3 transition-transform ${
+                      isRtl ? "rotate-180 group-hover:-translate-x-1" : "group-hover:translate-x-1"
+                    }`}
+                  />
                 </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-[#E2E6EF] flex items-center justify-between text-xs font-semibold text-[#1456C8]">
-                <span>ব্রাউজ করুন</span>
-                <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Business & Professional Compact Tiles */}
@@ -94,22 +129,30 @@ export function CategoryCards() {
           {/* Business Tile */}
           <div className="rounded-2xl border border-[#E2E6EF] bg-[#F7F8FB] p-5 flex flex-col justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#E8F0FD] text-[#1456C8] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-xl bg-[#E8F0FD] text-[#1456C8] flex items-center justify-center shrink-0">
                 <Briefcase className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-[#0B2A63] font-heading">
                   {t("catBusinessTitle")}
                 </h3>
-                <span className="text-xs text-[#586480]">পিচ ডেক, বিজনেস প্ল্যান ও স্ট্র্যাটেজি</span>
+                <span className="text-xs text-[#586480]">{t("businessSubtitle")}</span>
               </div>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-1.5 text-[11px]">
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">পিচ ডেক</span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">বিজনেস প্ল্যান</span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">মার্কেটিং</span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">কোম্পানি প্রোফাইল</span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("businessTag1")}
+              </span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("businessTag2")}
+              </span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("businessTag3")}
+              </span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("businessTag4")}
+              </span>
             </div>
 
             <div className="mt-4 pt-3 border-t border-[#E2E6EF]">
@@ -117,8 +160,8 @@ export function CategoryCards() {
                 href="/business"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1456C8] hover:text-[#0B2A63]"
               >
-                <span>সব বিজনেস সার্ভিস দেখুন</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>{t("viewAllBusiness")}</span>
+                <ArrowRight className={`h-3.5 w-3.5 ${isRtl ? "rotate-180" : ""}`} />
               </Link>
             </div>
           </div>
@@ -126,22 +169,30 @@ export function CategoryCards() {
           {/* Professional Tile */}
           <div className="rounded-2xl border border-[#E2E6EF] bg-[#F7F8FB] p-5 flex flex-col justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#FFF0DD] text-[#E86F00] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-xl bg-[#FFF0DD] text-[#E86F00] flex items-center justify-center shrink-0">
                 <Layers className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-[#0B2A63] font-heading">
                   {t("catProfessionalTitle")}
                 </h3>
-                <span className="text-xs text-[#586480]">থিসিস ডিফেন্স, সেমিনার ও ট্রেনিং</span>
+                <span className="text-xs text-[#586480]">{t("professionalSubtitle")}</span>
               </div>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-1.5 text-[11px]">
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">থিসিস ডিফেন্স</span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">অ্যাকাডেমিক পেপার</span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">ট্রেনিং ডেক</span>
-              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">কনফারেন্স</span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("professionalTag1")}
+              </span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("professionalTag2")}
+              </span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("professionalTag3")}
+              </span>
+              <span className="rounded-md bg-white border border-[#E2E6EF] px-2 py-0.5 text-[#0E1B33]">
+                {t("professionalTag4")}
+              </span>
             </div>
 
             <div className="mt-4 pt-3 border-t border-[#E2E6EF]">
@@ -149,8 +200,8 @@ export function CategoryCards() {
                 href="/professional"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E86F00] hover:text-amber-800"
               >
-                <span>সব প্রফেশনাল সার্ভিস দেখুন</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>{t("viewAllProfessional")}</span>
+                <ArrowRight className={`h-3.5 w-3.5 ${isRtl ? "rotate-180" : ""}`} />
               </Link>
             </div>
           </div>

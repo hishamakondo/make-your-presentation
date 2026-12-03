@@ -11,7 +11,7 @@ export interface BreadcrumbItem {
 }
 
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
-  const { isRtl } = useLanguage();
+  const { isRtl, t } = useLanguage();
 
   return (
     <nav aria-label="Breadcrumb" className="mb-6 flex items-center text-xs text-slate-500">
@@ -22,7 +22,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             className="flex items-center gap-1 text-slate-500 hover:text-blue-600 transition-colors"
           >
             <Home className="h-3.5 w-3.5" />
-            <span>Home</span>
+            <span>{t("breadcrumbHome")}</span>
           </Link>
         </li>
 

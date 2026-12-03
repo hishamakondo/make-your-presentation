@@ -35,19 +35,19 @@ export function Footer() {
               <div className="inline-block rounded-xl bg-white p-2.5 shadow-md">
                 <img
                   src="/brand-full.webp"
-                  alt="Make Your Presentation. Your idea, our design, perfect presentation."
+                  alt={siteConfig.name}
                   width={160}
                   height={125}
                   className="h-auto w-36 object-contain"
                 />
               </div>
               <span className="block text-xs font-semibold text-blue-300">
-                MYP • Your Topic. Our Presentation.
+                {t("footerTagline")}
               </span>
             </div>
 
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
-              {siteConfig.description}
+              {t("footerDesc")}
             </p>
 
             <div className="mt-6 flex flex-col gap-2.5 text-sm">
@@ -58,7 +58,7 @@ export function Footer() {
                 className="flex items-center gap-2.5 text-slate-300 hover:text-emerald-400 transition-colors"
               >
                 <MessageCircle className="h-4 w-4 text-emerald-500 fill-emerald-500/20" />
-                <span>WhatsApp: {siteConfig.phone}</span>
+                <span>{t("ctaWhatsApp")}: <span dir="ltr">{siteConfig.phone}</span></span>
               </a>
 
               <a
@@ -66,7 +66,7 @@ export function Footer() {
                 className="flex items-center gap-2.5 text-slate-300 hover:text-blue-400 transition-colors"
               >
                 <Phone className="h-4 w-4 text-blue-400" />
-                <span>Phone: {siteConfig.phone}</span>
+                <span>{t("footerPhoneLabel")}: <span dir="ltr">{siteConfig.phone}</span></span>
               </a>
 
               <a
@@ -74,7 +74,7 @@ export function Footer() {
                 className="flex items-center gap-2.5 text-slate-300 hover:text-blue-400 transition-colors"
               >
                 <Mail className="h-4 w-4 text-blue-400" />
-                <span>Email: {siteConfig.email}</span>
+                <span>{t("footerEmailLabel")}: <span dir="ltr">{siteConfig.email}</span></span>
               </a>
 
               <a
@@ -84,7 +84,7 @@ export function Footer() {
                 className="flex items-center gap-2.5 text-slate-300 hover:text-blue-400 transition-colors"
               >
                 <FacebookIcon className="h-4 w-4 text-blue-500" />
-                <span>Facebook: Make Your Presentation</span>
+                <span>{t("footerFacebookLabel")}: Make Your Presentation</span>
                 <ExternalLink className="h-3 w-3 text-slate-500" />
               </a>
             </div>
@@ -99,32 +99,32 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li>
                 <Link href="/education/primary" className="hover:text-white transition-colors">
-                  Primary School (Class 1–5)
+                  {t("footerEduPrimary")}
                 </Link>
               </li>
               <li>
                 <Link href="/education/secondary" className="hover:text-white transition-colors">
-                  Secondary / High School (6–10)
+                  {t("footerEduSecondary")}
                 </Link>
               </li>
               <li>
                 <Link href="/education/college" className="hover:text-white transition-colors">
-                  Higher Secondary / College
+                  {t("footerEduCollege")}
                 </Link>
               </li>
               <li>
                 <Link href="/education/university" className="hover:text-white transition-colors">
-                  University & Thesis
+                  {t("footerEduUniversity")}
                 </Link>
               </li>
               <li>
                 <Link href="/education/madrasa" className="hover:text-white transition-colors">
-                  Alia & Qawmi Madrasa
+                  {t("footerEduMadrasa")}
                 </Link>
               </li>
               <li>
                 <Link href="/education" className="hover:text-white transition-colors">
-                  Technical & Vocational
+                  {t("footerEduTechnical")}
                 </Link>
               </li>
             </ul>
@@ -139,82 +139,87 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li>
                 <Link href="/order?category=business&service=Investor+Pitch+Deck" className="hover:text-white transition-colors">
-                  Investor Pitch Decks
+                  {t("footerBizPitch")}
                 </Link>
               </li>
               <li>
                 <Link href="/order?category=business&service=Business+Plan" className="hover:text-white transition-colors">
-                  Business Plans & Strategy
+                  {t("footerBizPlan")}
                 </Link>
               </li>
               <li>
                 <Link href="/order?category=business&service=Digital+Marketing+Strategy" className="hover:text-white transition-colors">
-                  Marketing & Growth Decks
+                  {t("footerBizMarketing")}
                 </Link>
               </li>
               <li>
                 <Link href="/order?category=business&service=Company+Profile" className="hover:text-white transition-colors">
-                  Company Profile & Portfolios
+                  {t("footerBizProfile")}
                 </Link>
               </li>
               <li>
                 <Link href="/order?category=business&service=Sales+Pitch" className="hover:text-white transition-colors">
-                  Sales Pitches & Client Decks
+                  {t("footerBizSales")}
                 </Link>
               </li>
               <li>
                 <Link href="/order?category=business&service=Financial+Forecast" className="hover:text-white transition-colors">
-                  Financial Projections & Reports
+                  {t("footerBizFinancial")}
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Professional & Support */}
+          {/* Column 4: Support & Information */}
           <div>
             <h3 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-white">
               <HelpCircle className="h-4 w-4 text-purple-400" />
-              <span>Support & Information</span>
+              <span>{t("footerSupportTitle")}</span>
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li>
                 <Link href="/how-it-works" className="hover:text-white transition-colors">
-                  How It Works
+                  {t("navHowItWorks")}
                 </Link>
               </li>
               <li>
                 <Link href="/pricing" className="hover:text-white transition-colors">
-                  Pricing & Quotations
+                  {t("navPricing")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-white transition-colors">
+                  {t("navAbout")}
                 </Link>
               </li>
               <li>
                 <Link href="/faq" className="hover:text-white transition-colors">
-                  Frequently Asked Questions
+                  {t("footerLinkFaq")}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
-                  Contact Us
+                  {t("navContact")}
                 </Link>
               </li>
               <li>
                 <Link href="/custom-presentation" className="hover:text-white transition-colors text-amber-400">
-                  Request Custom Presentation
+                  {t("requestCustom")}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-white transition-colors">
-                  Privacy Policy
+                  {t("footerLinkPrivacy")}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-white transition-colors">
-                  Terms & Conditions
+                  {t("footerLinkTerms")}
                 </Link>
               </li>
               <li>
                 <Link href="/refund-policy" className="hover:text-white transition-colors">
-                  Refund Policy
+                  {t("footerLinkRefund")}
                 </Link>
               </li>
             </ul>
@@ -223,12 +228,12 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between border-t border-slate-800 pt-8 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} Make Your Presentation (MYP). All rights reserved.</p>
-          <div className="mt-4 flex items-center gap-6 sm:mt-0">
-            <span>Primary Market: Bangladesh 🇧🇩</span>
-            <span>Worldwide Service Ready 🌍</span>
+          <p>© {new Date().getFullYear()} Make Your Presentation (MYP). {t("footerRights")}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-6 sm:mt-0">
+            <span>{t("footerMarketBd")}</span>
+            <span>{t("footerWorldwide")}</span>
             <Link href="/admin" className="text-slate-400 hover:text-white">
-              Admin Portal
+              {t("footerAdminPortal")}
             </Link>
           </div>
         </div>
